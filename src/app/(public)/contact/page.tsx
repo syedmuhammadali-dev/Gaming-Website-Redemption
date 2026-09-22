@@ -1,0 +1,3 @@
+export const metadata = { title: "Contact" };
+
+export default function ContactPage() { return <main className="section-page legal-page"><p className="eyebrow">Get in touch</p><h1 className="page-title">Have a correction<br /><em>or a question?</em></h1><p className="page-intro">We welcome source corrections, broken-link reports, and general feedback about the platform.</p><div className="contact-card"><span className="card-eyebrow">Editorial contact</span><h2>hello@gamingrewardshub.example</h2><p>Replace this placeholder address with the production support inbox before launch. Never publish private credentials or API keys in site content.</p></div></main>; }
