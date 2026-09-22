@@ -1,0 +1,7 @@
+import { UserRole } from "@prisma/client";
+import { db } from "@/server/db";
+import { updateUserRole } from "./actions";
+
+export const metadata = { title: "Users | Admin" };
+
+export default async function UsersAdminPage() { const users = process.env.DATABASE_URL ? await db.user.findMany({ orderBy: { createdAt: "desc" }, take: 100, select: { id: true, email: true, name: true, role: true, pointsBalance: true, createdAt: true } }) : []; return <div><header className="admin-topbar"><div><p className="eyebrow">Account oversight</p><h1>Users</h1></div></header><section className="admin-table-panel">{users.length === 0 ? <p className="table-empty">No users registered yet.</p> : <div className="admin-table-wrap"><table className="admin-table"><thead><tr><th>User</th><th>Role</th><th>Points</th><th>Joined</th><th>Change role</th></tr></thead><tbody>{users.map((user) => <tr key={user.id}><td>{user.name || "Unnamed"}<small>{user.email}</small></td><td><span className="status-pill status-published">{user.role}</span></td><td>{user.pointsBalance}</td><td>{user.createdAt.toLocaleDateString()}</td><td><form action={updateUserRole} className="inline-form"><input type="hidden" name="userId" value={user.id} /><select name="role" defaultValue={user.role} aria-label={`Role for ${user.email}`}>{Object.values(UserRole).map((role) => <option key={role} value={role}>{role}</option>)}</select><button className="button button-quiet" type="submit">Save</button></form></td></tr>)}</tbody></table></div>}</section></div>; }
