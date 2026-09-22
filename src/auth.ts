@@ -4,6 +4,7 @@ import { compare } from "bcryptjs";
 import { z } from "zod";
 import { db } from "@/server/db";
 import type { UserRole } from "@prisma/client";
+import { consumeRateLimit } from "@/server/rate-limit";
 
 const credentialsSchema = z.object({ email: z.string().email(), password: z.string().min(8).max(128) });
 
@@ -15,6 +16,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     async authorize(rawCredentials) {
       const parsed = credentialsSchema.safeParse(rawCredentials);
       if (!parsed.success) return null;
+      if (process.env.DATABASE_URL && !(await consumeRateLimit(`login:${parsed.data.email.toLowerCase()}`, 5, 900))) return null;
       const user = await db.user.findUnique({ where: { email: parsed.data.email.toLowerCase() } });
       if (!user?.passwordHash || !(await compare(parsed.data.password, user.passwordHash))) return null;
       return { id: user.id, email: user.email, name: user.name, role: user.role };
