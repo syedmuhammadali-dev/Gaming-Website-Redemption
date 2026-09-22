@@ -22,3 +22,13 @@ export const articleSchema = z.object({
   gameId: z.string().cuid().optional().or(z.literal("")),
   status: z.enum(["DRAFT", "PUBLISHED"]),
 });
+
+export const eventSchema = z.object({
+  gameId: z.string().cuid().optional().or(z.literal("")),
+  title: z.string().trim().min(3).max(160),
+  slug: slugSchema,
+  description: z.string().trim().min(10).max(10000),
+  startDate: z.coerce.date(),
+  endDate: z.coerce.date().optional().or(z.literal("")),
+  status: z.enum(["DRAFT", "PUBLISHED"]),
+});
