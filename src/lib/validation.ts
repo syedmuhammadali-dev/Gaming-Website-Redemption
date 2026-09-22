@@ -10,3 +10,13 @@ export const redeemCodeSchema = z.object({
   sourceReference: z.string().url().optional().or(z.literal("")),
   expiryDate: z.coerce.date().optional(),
 });
+
+export const articleSchema = z.object({
+  title: z.string().trim().min(3).max(160),
+  slug: slugSchema,
+  excerpt: z.string().trim().max(400).optional().or(z.literal("")),
+  content: z.string().trim().min(20).max(100000),
+  categoryId: z.string().cuid().optional().or(z.literal("")),
+  gameId: z.string().cuid().optional().or(z.literal("")),
+  status: z.enum(["DRAFT", "PUBLISHED"]),
+});
