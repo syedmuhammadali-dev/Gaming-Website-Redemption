@@ -9,6 +9,8 @@ export const redeemCodeSchema = z.object({
   region: z.string().trim().max(80).optional(),
   sourceReference: z.string().url().optional().or(z.literal("")),
   expiryDate: z.coerce.date().optional(),
+  status: z.enum(["ACTIVE", "DISABLED"]),
+  verificationStatus: z.enum(["UNVERIFIED", "VERIFIED"]),
 });
 
 export const articleSchema = z.object({
