@@ -32,3 +32,18 @@ export const eventSchema = z.object({
   endDate: z.coerce.date().optional().or(z.literal("")),
   status: z.enum(["DRAFT", "PUBLISHED"]),
 });
+
+export const giveawaySchema = z.object({
+  gameId: z.string().cuid().optional().or(z.literal("")),
+  title: z.string().trim().min(3).max(160),
+  slug: slugSchema,
+  description: z.string().trim().min(10).max(10000),
+  rewardType: z.string().trim().min(2).max(120),
+  rewardAmount: z.string().trim().max(160).optional().or(z.literal("")),
+  winnerCount: z.coerce.number().int().min(1).max(1000),
+  startDate: z.coerce.date(),
+  endDate: z.coerce.date(),
+  eligibility: z.string().trim().min(10).max(5000),
+  rules: z.string().trim().min(10).max(10000),
+  status: z.enum(["DRAFT", "UPCOMING", "ACTIVE"]),
+});
