@@ -60,6 +60,7 @@ model User {
   spins              Spin[]
   pointTransactions  PointTransaction[]
   giveawayEntries    GiveawayEntry[]
+  notifications     Notification[]
   auditLogs          AuditLog[]
 
   @@index([role])
@@ -236,6 +237,18 @@ model GiveawayEntry {
 
   @@unique([giveawayId, userId])
   @@index([giveawayId, createdAt])
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  userId    String
+  title     String
+  message   String
+  readAt    DateTime?
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
 }
 
 model AuditLog {
