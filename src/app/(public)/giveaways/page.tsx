@@ -1,0 +1,3 @@
+export const metadata = { title: "Giveaways" };
+
+export default function GiveawaysPage() { return <main className="section-page"><p className="eyebrow">Transparent participation</p><h1 className="page-title">Giveaways with<br /><em>clear rules.</em></h1><p className="page-intro">Giveaways will only be published when they exist, are funded, and include transparent eligibility, dates, rules, and winner handling.</p><div className="empty-state"><span className="empty-icon">◇</span><h2>No active giveaways</h2><p>There are no live giveaways to enter right now. We do not promise rewards before a real giveaway is ready.</p></div></main>; }

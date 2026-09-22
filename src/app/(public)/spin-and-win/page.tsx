@@ -1,0 +1,3 @@
+export const metadata = { title: "Spin & Win" };
+
+export default function SpinAndWinPage() { return <main className="section-page"><p className="eyebrow">Entertainment rewards</p><h1 className="page-title">A fair spin,<br /><em>when it is ready.</em></h1><p className="page-intro">Spin &amp; Win is planned as an entertainment feature with virtual points only. It will not require ad clicks, ad views, or guaranteed real-world rewards.</p><div className="empty-state"><span className="empty-icon">✦</span><h2>Spin &amp; Win is not active yet</h2><p>Before launch, we will add server-side outcome validation, daily limits, cooldowns, transaction history, and abuse prevention. No spins or points are issued on this page.</p></div></main>; }
