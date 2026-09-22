@@ -1,8 +1,9 @@
 import { redirect } from "next/navigation";
+import Link from "next/link";
 import { auth } from "@/auth";
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   const session = await auth();
   if (!session?.user?.role) redirect("/login");
-  return <div className="admin-shell"><aside className="admin-sidebar"><span className="brand-mark"><span>GR</span> Admin</span><nav><a className="active" href="/admin">Overview</a><a href="/admin/articles">Articles</a><a href="/admin/redeem-codes">Redeem Codes</a><a href="/admin/events">Events</a><a href="/admin/giveaways">Giveaways</a><a href="/admin/settings">Settings</a></nav><small>{session.user.role.replace("_", " ")}</small></aside><main className="admin-main">{children}</main></div>;
+  return <div className="admin-shell"><aside className="admin-sidebar"><span className="brand-mark"><span>GR</span> Admin</span><nav><Link className="active" href="/admin">Overview</Link><Link href="/admin/articles">Articles</Link><Link href="/admin/redeem-codes">Redeem Codes</Link><Link href="/admin/events">Events</Link><Link href="/admin/giveaways">Giveaways</Link><Link href="/admin/settings">Settings</Link></nav><small>{session.user.role.replace("_", " ")}</small></aside><main className="admin-main">{children}</main></div>;
 }
