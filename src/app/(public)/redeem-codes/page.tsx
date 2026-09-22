@@ -1,0 +1,3 @@
+export const metadata = { title: "Redeem Codes" };
+
+export default function RedeemCodesPage() { return <main className="section-page"><p className="eyebrow">Transparent rewards information</p><h1 className="page-title">Redeem codes,<br /><em>properly checked.</em></h1><p className="page-intro">This directory will list legitimate, source-backed codes with game, region, expiry, and verification status. We do not generate or invent codes.</p><div className="empty-state"><span className="empty-icon">◎</span><h2>No verified codes published yet</h2><p>We will publish a code only after checking its source and validity. Check back for updates.</p></div></main>; }
