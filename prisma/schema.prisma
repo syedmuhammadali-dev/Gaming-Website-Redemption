@@ -9,6 +9,7 @@ datasource db {
 }
 
 enum UserRole {
+  USER
   SUPER_ADMIN
   ADMIN
   EDITOR
@@ -53,7 +54,8 @@ model User {
   email              String             @unique
   name               String?
   passwordHash       String?
-  role               UserRole           @default(MODERATOR)
+  role               UserRole           @default(USER)
+  suspendedAt        DateTime?
   pointsBalance      Int                @default(0)
   emailVerifiedAt    DateTime?
   createdAt          DateTime           @default(now())
