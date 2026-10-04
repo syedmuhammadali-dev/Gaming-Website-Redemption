@@ -1,9 +1,23 @@
-import { redirect } from "next/navigation";
-import Link from "next/link";
-import { auth } from "@/auth";
+import { requireStaff } from "@/server/authz";
+import { can } from "@/lib/permissions";
+import { adminNav } from "@/lib/admin-nav";
+import { AdminNav } from "@/components/admin-nav";
+import { logout } from "@/app/login/actions";
+
+export const metadata = { robots: { index: false, follow: false } };
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
-  const session = await auth();
-  if (!session?.user?.role) redirect("/login");
-  return <div className="admin-shell"><aside className="admin-sidebar"><span className="brand-mark"><span>GR</span> Admin</span><nav><Link className="active" href="/admin">Overview</Link><Link href="/admin/articles">Articles</Link><Link href="/admin/redeem-codes">Redeem Codes</Link><Link href="/admin/events">Events</Link><Link href="/admin/giveaways">Giveaways</Link><Link href="/admin/users">Users</Link><Link href="/admin/notifications">Notifications</Link><Link href="/admin/audit-logs">Audit Logs</Link><Link href="/admin/settings">Settings</Link></nav><small>{session.user.role.replace("_", " ")}</small></aside><main className="admin-main">{children}</main></div>;
+  const actor = await requireStaff();
+  const items = adminNav.filter((item) => can(actor.role, item.permission));
+  return (
+    <div className="admin-shell">
+      <aside className="admin-sidebar">
+        <span className="brand-mark"><span>GR</span> Admin</span>
+        <AdminNav items={items} />
+        <small>{actor.role.replace("_", " ")}</small>
+        <form action={logout}><button className="button button-quiet" type="submit">Sign out</button></form>
+      </aside>
+      <main className="admin-main">{children}</main>
+    </div>
+  );
 }

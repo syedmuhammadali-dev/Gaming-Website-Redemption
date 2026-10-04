@@ -1,0 +1,15 @@
+import type { Permission } from "@/lib/permissions";
+
+export type AdminNavItem = { href: string; label: string; permission: Permission };
+
+export const adminNav: AdminNavItem[] = [
+  { href: "/admin", label: "Dashboard", permission: "dashboard:view" },
+  { href: "/admin/articles", label: "Articles", permission: "content:write" },
+  { href: "/admin/redeem-codes", label: "Redeem Codes", permission: "codes:write" },
+  { href: "/admin/events", label: "Events", permission: "events:write" },
+  { href: "/admin/giveaways", label: "Giveaways", permission: "giveaways:manage" },
+  { href: "/admin/users", label: "Users", permission: "users:view" },
+  { href: "/admin/notifications", label: "Notifications", permission: "notifications:send" },
+  { href: "/admin/audit-logs", label: "Audit Logs", permission: "audit:view" },
+  { href: "/admin/settings", label: "Settings", permission: "settings:manage" },
+];
