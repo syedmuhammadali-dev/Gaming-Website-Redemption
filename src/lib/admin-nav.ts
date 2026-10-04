@@ -11,6 +11,8 @@ export const adminNav: AdminNavItem[] = [
   { href: "/admin/events", label: "Events", permission: "events:write" },
   { href: "/admin/spin-settings", label: "Spin Settings", permission: "spin:configure" },
   { href: "/admin/giveaways", label: "Giveaways", permission: "giveaways:manage" },
+  { href: "/admin/comments", label: "Comments", permission: "reports:moderate" },
+  { href: "/admin/reports", label: "Reports", permission: "reports:moderate" },
   { href: "/admin/users", label: "Users", permission: "users:view" },
   { href: "/admin/notifications", label: "Notifications", permission: "notifications:send" },
   { href: "/admin/audit-logs", label: "Audit Logs", permission: "audit:view" },
