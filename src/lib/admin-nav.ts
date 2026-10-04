@@ -9,6 +9,7 @@ export const adminNav: AdminNavItem[] = [
   { href: "/admin/games", label: "Games", permission: "taxonomy:manage" },
   { href: "/admin/redeem-codes", label: "Redeem Codes", permission: "codes:write" },
   { href: "/admin/events", label: "Events", permission: "events:write" },
+  { href: "/admin/media", label: "Media", permission: "media:manage" },
   { href: "/admin/spin-settings", label: "Spin Settings", permission: "spin:configure" },
   { href: "/admin/giveaways", label: "Giveaways", permission: "giveaways:manage" },
   { href: "/admin/comments", label: "Comments", permission: "reports:moderate" },
