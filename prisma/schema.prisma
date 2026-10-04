@@ -3,8 +3,8 @@ generator client {
 }
 
 datasource db {
-  provider = "postgresql"
-  url      = env("DATABASE_URL")
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
   directUrl = env("DATABASE_URL_UNPOOLED")
 }
 
@@ -42,6 +42,33 @@ enum GiveawayStatus {
   COMPLETED
 }
 
+enum WinnerStatus {
+  SELECTED
+  NOTIFIED
+  CLAIMED
+  FORFEITED
+}
+
+enum CommentStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  HIDDEN
+}
+
+enum ReportTargetType {
+  ARTICLE
+  COMMENT
+  REDEEM_CODE
+  USER
+}
+
+enum ReportStatus {
+  OPEN
+  RESOLVED
+  DISMISSED
+}
+
 enum PointTransactionType {
   SPIN_REWARD
   ADMIN_ADJUSTMENT
@@ -50,33 +77,39 @@ enum PointTransactionType {
 }
 
 model User {
-  id                 String             @id @default(cuid())
-  email              String             @unique
-  name               String?
-  passwordHash       String?
-  role               UserRole           @default(USER)
-  suspendedAt        DateTime?
-  pointsBalance      Int                @default(0)
-  emailVerifiedAt    DateTime?
-  createdAt          DateTime           @default(now())
-  updatedAt          DateTime           @updatedAt
-  spins              Spin[]
-  pointTransactions  PointTransaction[]
-  giveawayEntries    GiveawayEntry[]
+  id                String             @id @default(cuid())
+  email             String             @unique
+  name              String?
+  passwordHash      String?
+  role              UserRole           @default(USER)
+  suspendedAt       DateTime?
+  pointsBalance     Int                @default(0)
+  emailVerifiedAt   DateTime?
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @updatedAt
+  spins             Spin[]
+  pointTransactions PointTransaction[]
+  giveawayEntries   GiveawayEntry[]
   notifications     Notification[]
-  auditLogs          AuditLog[]
+  auditLogs         AuditLog[]
+  articles          Article[]
+  comments          Comment[]
+  reports           Report[]           @relation("ReportReporter")
+  resolvedReports   Report[]           @relation("ReportResolver")
+  mediaUploads      Media[]
+  giveawayWins      GiveawayWinner[]
 
   @@index([role])
 }
 
 model Game {
-  id          String        @id @default(cuid())
-  name        String        @unique
-  slug        String        @unique
+  id          String       @id @default(cuid())
+  name        String       @unique
+  slug        String       @unique
   description String?
   logoUrl     String?
-  createdAt   DateTime      @default(now())
-  updatedAt   DateTime      @updatedAt
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
   articles    Article[]
   codes       RedeemCode[]
   events      GameEvent[]
@@ -111,11 +144,15 @@ model Article {
   gameId          String?
   createdAt       DateTime      @default(now())
   updatedAt       DateTime      @updatedAt
+  author          User?         @relation(fields: [authorId], references: [id], onDelete: SetNull)
   category        Category?     @relation(fields: [categoryId], references: [id], onDelete: SetNull)
   game            Game?         @relation(fields: [gameId], references: [id], onDelete: SetNull)
   tags            ArticleTag[]
+  comments        Comment[]
 
   @@index([status, publishedAt])
+  @@index([featured, publishedAt])
+  @@index([authorId])
   @@index([categoryId])
   @@index([gameId])
 }
@@ -149,8 +186,8 @@ model RedeemCode {
   verificationStatus VerificationStatus @default(UNVERIFIED)
   featured           Boolean            @default(false)
   publishedAt        DateTime?
-  createdAt          DateTime            @default(now())
-  updatedAt          DateTime            @updatedAt
+  createdAt          DateTime           @default(now())
+  updatedAt          DateTime           @updatedAt
   game               Game               @relation(fields: [gameId], references: [id], onDelete: Restrict)
 
   @@unique([gameId, code])
@@ -183,12 +220,12 @@ model SpinConfig {
 }
 
 model Spin {
-  id             String   @id @default(cuid())
-  userId         String
-  outcome        String
-  pointsAwarded  Int      @default(0)
-  createdAt      DateTime @default(now())
-  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  id            String   @id @default(cuid())
+  userId        String
+  outcome       String
+  pointsAwarded Int      @default(0)
+  createdAt     DateTime @default(now())
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId, createdAt])
 }
@@ -208,48 +245,128 @@ model PointTransaction {
 }
 
 model Giveaway {
-  id             String           @id @default(cuid())
-  gameId         String?
-  title          String
-  slug           String           @unique
-  description    String
-  rewardType     String
-  rewardAmount   String?
-  winnerCount    Int              @default(1)
-  startDate      DateTime
-  endDate        DateTime
-  eligibility    String
-  rules          String
-  status         GiveawayStatus   @default(DRAFT)
-  featuredImage  String?
-  createdAt      DateTime         @default(now())
-  updatedAt      DateTime         @updatedAt
-  game           Game?            @relation(fields: [gameId], references: [id], onDelete: SetNull)
-  entries        GiveawayEntry[]
+  id                 String           @id @default(cuid())
+  gameId             String?
+  title              String
+  slug               String           @unique
+  description        String
+  rewardType         String
+  rewardAmount       String?
+  winnerCount        Int              @default(1)
+  startDate          DateTime
+  endDate            DateTime
+  eligibility        String
+  rules              String
+  status             GiveawayStatus   @default(DRAFT)
+  featuredImage      String?
+  winnersPublishedAt DateTime?
+  createdAt          DateTime         @default(now())
+  updatedAt          DateTime         @updatedAt
+  game               Game?            @relation(fields: [gameId], references: [id], onDelete: SetNull)
+  entries            GiveawayEntry[]
+  winners            GiveawayWinner[]
 
   @@index([status, startDate, endDate])
 }
 
 model GiveawayEntry {
-  id         String   @id @default(cuid())
+  id         String          @id @default(cuid())
   giveawayId String
   userId     String
-  createdAt  DateTime @default(now())
-  giveaway   Giveaway @relation(fields: [giveawayId], references: [id], onDelete: Cascade)
-  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt  DateTime        @default(now())
+  giveaway   Giveaway        @relation(fields: [giveawayId], references: [id], onDelete: Cascade)
+  user       User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  winner     GiveawayWinner?
 
   @@unique([giveawayId, userId])
   @@index([giveawayId, createdAt])
 }
 
-model Notification {
+model GiveawayWinner {
+  id         String        @id @default(cuid())
+  giveawayId String
+  entryId    String        @unique
+  userId     String
+  status     WinnerStatus  @default(SELECTED)
+  note       String?
+  createdAt  DateTime      @default(now())
+  updatedAt  DateTime      @updatedAt
+  giveaway   Giveaway      @relation(fields: [giveawayId], references: [id], onDelete: Cascade)
+  entry      GiveawayEntry @relation(fields: [entryId], references: [id], onDelete: Cascade)
+  user       User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([giveawayId])
+  @@index([userId])
+}
+
+model SpinOutcome {
   id        String   @id @default(cuid())
+  label     String
+  points    Int      @default(0)
+  weight    Int      @default(1)
+  active    Boolean  @default(true)
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([active, sortOrder])
+}
+
+model Media {
+  id           String   @id @default(cuid())
+  url          String   @unique
+  pathname     String
+  mimeType     String
+  size         Int
+  alt          String?
+  uploadedById String?
+  createdAt    DateTime @default(now())
+  uploadedBy   User?    @relation(fields: [uploadedById], references: [id], onDelete: SetNull)
+
+  @@index([createdAt])
+}
+
+model Comment {
+  id        String        @id @default(cuid())
+  articleId String
+  userId    String
+  body      String
+  status    CommentStatus @default(PENDING)
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+  article   Article       @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  user      User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([articleId, status, createdAt])
+  @@index([status, createdAt])
+}
+
+model Report {
+  id           String           @id @default(cuid())
+  reporterId   String?
+  targetType   ReportTargetType
+  targetId     String
+  reason       String
+  details      String?
+  status       ReportStatus     @default(OPEN)
+  resolvedById String?
+  resolvedAt   DateTime?
+  createdAt    DateTime         @default(now())
+  reporter     User?            @relation("ReportReporter", fields: [reporterId], references: [id], onDelete: SetNull)
+  resolvedBy   User?            @relation("ReportResolver", fields: [resolvedById], references: [id], onDelete: SetNull)
+
+  @@index([status, createdAt])
+  @@index([targetType, targetId])
+}
+
+model Notification {
+  id        String    @id @default(cuid())
   userId    String
   title     String
   message   String
   readAt    DateTime?
-  createdAt DateTime @default(now())
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime  @default(now())
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId, createdAt])
 }
