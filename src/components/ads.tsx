@@ -1,7 +1,7 @@
 "use client";
 
 import Script from "next/script";
-import { useEffect, useRef, useSyncExternalStore } from "react";
+import { createContext, useContext, useEffect, useRef, useSyncExternalStore, type ReactNode } from "react";
 
 /*
  * AdSense is deliberately isolated from every reward feature (spins, points,
@@ -18,6 +18,12 @@ const slots = {
   responsive: process.env.NEXT_PUBLIC_ADSENSE_SLOT_RESPONSIVE,
 };
 const consentKey = "grh-analytics-consent";
+
+/** Admin-controlled master switch (Site Settings), provided by the root layout. */
+const AdsEnabledContext = createContext(false);
+export function AdsProvider({ enabled, children }: { enabled: boolean; children: ReactNode }) {
+  return <AdsEnabledContext.Provider value={enabled}>{children}</AdsEnabledContext.Provider>;
+}
 
 function subscribe(callback: () => void) {
   window.addEventListener("grh-consent", callback);
@@ -38,7 +44,8 @@ function useAdConsent() {
 
 export function AdSenseScript() {
   const consented = useAdConsent();
-  if (!clientId || !consented) return null;
+  const enabled = useContext(AdsEnabledContext);
+  if (!clientId || !consented || !enabled) return null;
   return <Script id="adsense-loader" async strategy="afterInteractive" src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${clientId}`} crossOrigin="anonymous" />;
 }
 
@@ -46,8 +53,9 @@ type AdUnitProps = { slot?: string; format?: string; layout?: string; className?
 
 function AdUnit({ slot, format = "auto", layout, className = "", minHeight }: AdUnitProps) {
   const consented = useAdConsent();
+  const enabled = useContext(AdsEnabledContext);
   const pushed = useRef(false);
-  const active = Boolean(clientId && slot && consented);
+  const active = Boolean(clientId && slot && consented && enabled);
   useEffect(() => {
     if (!active || pushed.current) return;
     pushed.current = true;
