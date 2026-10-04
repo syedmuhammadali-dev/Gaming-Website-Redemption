@@ -8,7 +8,8 @@ export default async function AnalyticsPage({ searchParams }: Props) {
   await requirePagePermission("analytics:view");
   const requested = Number.parseInt((await searchParams).days ?? "14", 10);
   const days = [7, 14, 30].includes(requested) ? requested : 14;
-  const since = new Date(Date.now() - days * 24 * 60 * 60 * 1000);
+  const now = new Date();
+  const since = new Date(now.getTime() - days * 24 * 60 * 60 * 1000);
   const [totals, topPages, perDay] = await Promise.all([
     db.analyticsEvent.groupBy({ by: ["event"], where: { createdAt: { gte: since } }, _count: { event: true }, orderBy: { _count: { event: "desc" } } }),
     db.analyticsEvent.groupBy({ by: ["path"], where: { createdAt: { gte: since }, event: { in: ["page_view", "article_view"] } }, _count: { path: true }, orderBy: { _count: { path: "desc" } }, take: 10 }),
