@@ -5,6 +5,8 @@ export type AdminNavItem = { href: string; label: string; permission: Permission
 export const adminNav: AdminNavItem[] = [
   { href: "/admin", label: "Dashboard", permission: "dashboard:view" },
   { href: "/admin/articles", label: "Articles", permission: "content:write" },
+  { href: "/admin/categories", label: "Categories", permission: "taxonomy:manage" },
+  { href: "/admin/games", label: "Games", permission: "taxonomy:manage" },
   { href: "/admin/redeem-codes", label: "Redeem Codes", permission: "codes:write" },
   { href: "/admin/events", label: "Events", permission: "events:write" },
   { href: "/admin/spin-settings", label: "Spin Settings", permission: "spin:configure" },
