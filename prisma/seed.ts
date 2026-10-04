@@ -20,6 +20,10 @@ async function main() {
   }
 
   await prisma.spinConfig.upsert({ where: { id: "default-spin-config" }, update: {}, create: { id: "default-spin-config" } });
+  const defaultOutcomes = [["10 points", 10, 40], ["25 points", 25, 25], ["50 points", 50, 15], ["100 points", 100, 5], ["Try again", 0, 15]] as const;
+  if ((await prisma.spinOutcome.count()) === 0) {
+    await prisma.spinOutcome.createMany({ data: defaultOutcomes.map(([label, points, weight], sortOrder) => ({ label, points, weight, sortOrder })) });
+  }
   await prisma.siteSetting.upsert({ where: { key: "adsense_enabled" }, update: {}, create: { key: "adsense_enabled", value: "false" } });
   const adminEmail = process.env.ADMIN_EMAIL?.trim().toLowerCase();
   const adminPassword = process.env.ADMIN_PASSWORD;

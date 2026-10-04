@@ -8,7 +8,18 @@ import { getActor } from "@/server/authz";
 import { db } from "@/server/db";
 import { consumeRateLimit } from "@/server/rate-limit";
 
-const outcomes = [{ label: "10 points", points: 10 }, { label: "25 points", points: 25 }, { label: "50 points", points: 50 }, { label: "100 points", points: 100 }, { label: "Try again", points: 0 }];
+const fallbackOutcomes = [{ label: "10 points", points: 10, weight: 40 }, { label: "25 points", points: 25, weight: 25 }, { label: "50 points", points: 50, weight: 15 }, { label: "100 points", points: 100, weight: 5 }, { label: "Try again", points: 0, weight: 15 }];
+
+/** Weighted pick using a cryptographically secure RNG; the client never influences the result. */
+function pickOutcome(outcomes: { label: string; points: number; weight: number }[]) {
+  const total = outcomes.reduce((sum, outcome) => sum + outcome.weight, 0);
+  let roll = randomInt(total);
+  for (const outcome of outcomes) {
+    if (roll < outcome.weight) return outcome;
+    roll -= outcome.weight;
+  }
+  return outcomes[outcomes.length - 1];
+}
 
 export async function spinNow() {
   const actor = await getActor();
@@ -25,7 +36,8 @@ export async function spinNow() {
       const dayStart = new Date(); dayStart.setHours(0, 0, 0, 0);
       const spinsToday = await tx.spin.count({ where: { userId: actor.id, createdAt: { gte: dayStart } } });
       if (spinsToday >= dailyLimit) throw new Error("You have reached today's spin limit.");
-      const outcome = outcomes[randomInt(outcomes.length)];
+      const configured = await tx.spinOutcome.findMany({ where: { active: true, weight: { gt: 0 } }, orderBy: { sortOrder: "asc" } });
+      const outcome = pickOutcome(configured.length ? configured : fallbackOutcomes);
       const created = await tx.spin.create({ data: { userId: actor.id, outcome: outcome.label, pointsAwarded: outcome.points } });
       if (outcome.points > 0) {
         await tx.user.update({ where: { id: actor.id }, data: { pointsBalance: { increment: outcome.points } } });
