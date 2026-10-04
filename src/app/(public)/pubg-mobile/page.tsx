@@ -1,5 +1,13 @@
-import { ContentCard } from "@/components/content-card";
+import type { Metadata } from "next";
+import { GameHub } from "@/components/game-hub";
 
-export const metadata = { title: "PUBG Mobile" };
+export const revalidate = 300;
+export const metadata: Metadata = {
+  title: "PUBG Mobile",
+  description: "PUBG Mobile updates, guides, events and verified redeem-code information.",
+  alternates: { canonical: "/pubg-mobile" },
+};
 
-export default function PubgMobilePage() { return <main className="section-page"><p className="eyebrow">Game hub · PUBG Mobile</p><h1 className="page-title">Drop in with<br /><em>better intel.</em></h1><p className="page-intro">PUBG Mobile updates, event explainers, guides, and transparent reward information for players across regions.</p><div className="card-grid"><ContentCard eyebrow="Updates" title="PUBG Mobile news" description="A clean feed for meaningful game updates and community-facing announcements." href="/gaming-guides" /><ContentCard eyebrow="Events" title="Track upcoming events" description="Find event details, dates, and participation information in one place." href="/gaming-events" /><ContentCard eyebrow="Guides" title="Build your game knowledge" description="Clear, practical guides designed for mobile-first reading." href="/gaming-guides" /></div></main>; }
+export default function PubgMobilePage() {
+  return <GameHub gameSlug="pubg-mobile" gameName="PUBG Mobile" eyebrow="Game hub · PUBG Mobile" titleLines={["PUBG Mobile,", "clearly explained."]} intro="Updates, events, and guides for PUBG Mobile players. Every code and announcement is shown with its source, region and status." />;
+}

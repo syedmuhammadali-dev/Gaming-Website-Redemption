@@ -1,5 +1,13 @@
-import { ContentCard } from "@/components/content-card";
+import type { Metadata } from "next";
+import { GameHub } from "@/components/game-hub";
 
-export const metadata = { title: "Free Fire" };
+export const revalidate = 300;
+export const metadata: Metadata = {
+  title: "Free Fire",
+  description: "Free Fire updates, guides, events and verified redeem-code information.",
+  alternates: { canonical: "/free-fire" },
+};
 
-export default function FreeFirePage() { return <main className="section-page"><p className="eyebrow">Game hub · Free Fire</p><h1 className="page-title">Free Fire, without<br /><em>the noise.</em></h1><p className="page-intro">Updates, guides, events, and verified information for the Free Fire community. We publish sources and status clearly, and never promise rewards we cannot verify.</p><div className="card-grid"><ContentCard eyebrow="Updates" title="Free Fire updates and announcements" description="A focused home for notable changes, events, and player-facing news." href="/gaming-guides" /><ContentCard eyebrow="Codes" title="Verified redeem-code information" description="Only codes with a clear source, region, and validity status are published." href="/redeem-codes" /><ContentCard eyebrow="Guides" title="Practical guides for players" description="Helpful explainers for events, settings, and everyday gameplay." href="/gaming-guides" /></div></main>; }
+export default function FreeFirePage() {
+  return <GameHub gameSlug="free-fire" gameName="Free Fire" eyebrow="Game hub · Free Fire" titleLines={["Free Fire, without", "the noise."]} intro="Updates, guides, events, and verified information for the Free Fire community. We publish sources and status clearly, and never promise rewards we cannot verify." />;
+}

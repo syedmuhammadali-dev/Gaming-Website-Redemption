@@ -15,7 +15,7 @@ async function main() {
     create: { name: "PUBG Mobile", slug: "pubg-mobile", description: "Updates, events, and guides for PUBG Mobile players." },
   });
 
-  for (const [name, slug] of [["Gaming Guides", "gaming-guides"], ["Gaming News", "gaming-news"], ["Redeem Codes", "redeem-codes"]]) {
+  for (const [name, slug] of [["Free Fire", "free-fire"], ["PUBG Mobile", "pubg-mobile"], ["Gaming News", "gaming-news"], ["Gaming Guides", "gaming-guides"], ["Redeem Codes", "redeem-codes"], ["Events", "events"], ["Updates", "updates"]]) {
     await prisma.category.upsert({ where: { slug }, update: {}, create: { name, slug } });
   }
 
