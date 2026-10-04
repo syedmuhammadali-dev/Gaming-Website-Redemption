@@ -2,8 +2,28 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { UserRole } from "@prisma/client";
-import { requirePermission } from "@/server/authz";
+import { z } from "zod";
 import { db } from "@/server/db";
+import { requirePermission } from "@/server/authz";
+import { can, isStaff } from "@/lib/permissions";
 
-export async function updateUserRole(formData: FormData) { const actor = await requirePermission("admins:manage"); const userId = String(formData.get("userId") || ""); const nextRole = String(formData.get("role") || "") as UserRole; if (!userId || !Object.values(UserRole).includes(nextRole)) throw new Error("Invalid user role."); if (userId === actor.id && nextRole !== "SUPER_ADMIN") throw new Error("You cannot demote your own account."); const updated = await db.user.update({ where: { id: userId }, data: { role: nextRole }, select: { id: true, role: true } }); await db.auditLog.create({ data: { userId: actor.id, action: "user_moderation", target: `user:${updated.id}`, metadata: { role: updated.role } } }); revalidatePath("/admin/users"); redirect("/admin/users?saved=1"); }
+const schema = z.object({ userId: z.string().cuid(), suspend: z.enum(["1", "0"]), reason: z.string().trim().max(300).optional() });
+
+export async function setUserSuspension(formData: FormData) {
+  const actor = await requirePermission("users:moderate");
+  const parsed = schema.safeParse(Object.fromEntries(formData));
+  if (!parsed.success) throw new Error("Invalid moderation request.");
+  const { userId, reason } = parsed.data;
+  const suspend = parsed.data.suspend === "1";
+  if (userId === actor.id) throw new Error("You cannot moderate your own account.");
+  const target = await db.user.findUnique({ where: { id: userId }, select: { id: true, role: true } });
+  if (!target) throw new Error("User not found.");
+  // Only people who can manage staff may suspend a staff account.
+  if (isStaff(target.role) && !can(actor.role, "admins:manage")) throw new Error("You cannot moderate staff accounts.");
+  await db.$transaction(async (tx) => {
+    await tx.user.update({ where: { id: userId }, data: { suspendedAt: suspend ? new Date() : null } });
+    await tx.auditLog.create({ data: { userId: actor.id, action: "user_moderation", target: `user:${userId}`, metadata: { suspended: suspend, reason: reason || null } } });
+  });
+  revalidatePath("/admin/users");
+  redirect("/admin/users?saved=1");
+}
