@@ -1,16 +1,60 @@
 import type { UserRole } from "@prisma/client";
 
-const roleRank: Record<UserRole, number> = {
-  MODERATOR: 1,
-  EDITOR: 2,
-  ADMIN: 3,
-  SUPER_ADMIN: 4,
+export const permissions = [
+  "dashboard:view",
+  "content:write",
+  "content:delete",
+  "codes:write",
+  "codes:delete",
+  "events:write",
+  "events:delete",
+  "taxonomy:manage",
+  "media:manage",
+  "spin:configure",
+  "giveaways:manage",
+  "users:view",
+  "users:moderate",
+  "reports:moderate",
+  "notifications:send",
+  "analytics:view",
+  "settings:manage",
+  "audit:view",
+  "admins:manage",
+] as const;
+
+export type Permission = (typeof permissions)[number];
+
+const editorPermissions: Permission[] = ["dashboard:view", "content:write", "codes:write", "events:write", "taxonomy:manage", "media:manage"];
+const moderatorPermissions: Permission[] = ["dashboard:view", "users:view", "users:moderate", "reports:moderate"];
+const adminPermissions: Permission[] = [
+  ...editorPermissions,
+  ...moderatorPermissions,
+  "content:delete",
+  "events:delete",
+  "spin:configure",
+  "giveaways:manage",
+  "notifications:send",
+  "analytics:view",
+  "settings:manage",
+  "audit:view",
+];
+
+const rolePermissions: Record<UserRole, ReadonlySet<Permission>> = {
+  USER: new Set(),
+  MODERATOR: new Set(moderatorPermissions),
+  EDITOR: new Set(editorPermissions),
+  ADMIN: new Set(adminPermissions),
+  SUPER_ADMIN: new Set(permissions),
 };
 
-export function hasMinimumRole(role: UserRole, minimumRole: UserRole) {
-  return roleRank[role] >= roleRank[minimumRole];
+export function can(role: UserRole | undefined | null, permission: Permission) {
+  return role ? rolePermissions[role].has(permission) : false;
+}
+
+export function isStaff(role: UserRole | undefined | null) {
+  return !!role && role !== "USER";
 }
 
 export function canManageContent(role: UserRole) {
-  return hasMinimumRole(role, "EDITOR");
+  return can(role, "content:write");
 }
