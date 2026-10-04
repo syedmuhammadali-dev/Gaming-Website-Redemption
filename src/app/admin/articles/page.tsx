@@ -1,10 +1,11 @@
+import { requirePagePermission } from "@/server/authz";
 import { AdminSection } from "@/components/admin-section";
 import { db } from "@/server/db";
 import { createArticle } from "./actions";
 
 export const metadata = { title: "Articles | Admin" };
 
-export default async function ArticlesAdminPage() {
+export default async function ArticlesAdminPage() { await requirePagePermission("content:write");
   const [articles, categories, games] = process.env.DATABASE_URL ? await Promise.all([
     db.article.findMany({ orderBy: { updatedAt: "desc" }, take: 20, include: { category: true, game: true } }),
     db.category.findMany({ orderBy: { name: "asc" } }),
