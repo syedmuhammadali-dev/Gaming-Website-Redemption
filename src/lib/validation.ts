@@ -13,6 +13,9 @@ export const redeemCodeSchema = z.object({
   verificationStatus: z.enum(["UNVERIFIED", "VERIFIED"]),
 });
 
+const httpsUrl = z.string().trim().max(500).url().refine((value) => value.startsWith("https://"), "Only https:// URLs are allowed.");
+const optionalHttpsUrl = httpsUrl.optional().or(z.literal(""));
+
 export const articleSchema = z.object({
   title: z.string().trim().min(3).max(160),
   slug: slugSchema,
@@ -21,6 +24,14 @@ export const articleSchema = z.object({
   categoryId: z.string().cuid().optional().or(z.literal("")),
   gameId: z.string().cuid().optional().or(z.literal("")),
   status: z.enum(["DRAFT", "PUBLISHED"]),
+  publishAt: z.coerce.date().optional().or(z.literal("")),
+  featured: z.string().optional(),
+  tags: z.string().trim().max(300).optional().or(z.literal("")),
+  seoTitle: z.string().trim().max(70).optional().or(z.literal("")),
+  metaDescription: z.string().trim().max(170).optional().or(z.literal("")),
+  canonicalUrl: optionalHttpsUrl,
+  ogImageUrl: optionalHttpsUrl,
+  featuredImage: optionalHttpsUrl,
 });
 
 export const eventSchema = z.object({
