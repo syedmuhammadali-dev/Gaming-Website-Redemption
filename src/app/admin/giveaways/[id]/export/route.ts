@@ -1,12 +1,7 @@
 import { db } from "@/server/db";
 import { getActor } from "@/server/authz";
 import { can } from "@/lib/permissions";
-
-// Spreadsheet apps execute cells beginning with these characters as formulas.
-function csvCell(value: string) {
-  const safe = /^[=+\-@\t\r]/.test(value) ? `'${value}` : value;
-  return `"${safe.replace(/"/g, '""')}"`;
-}
+import { csvCell } from "@/lib/csv";
 
 export async function GET(_request: Request, { params }: { params: Promise<{ id: string }> }) {
   const actor = await getActor();
