@@ -19,6 +19,7 @@ export const adminNav: AdminNavItem[] = [
   { href: "/admin/admin-users", label: "Admin Users", permission: "admins:manage" },
   { href: "/admin/rewards", label: "Rewards", permission: "rewards:manage" },
   { href: "/admin/analytics", label: "Analytics", permission: "analytics:view" },
+  { href: "/admin/newsletter", label: "Newsletter", permission: "newsletter:manage" },
   { href: "/admin/audit-logs", label: "Audit Logs", permission: "audit:view" },
   { href: "/admin/settings", label: "Settings", permission: "settings:manage" },
 ];

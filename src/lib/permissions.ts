@@ -21,6 +21,7 @@ export const permissions = [
   "settings:manage",
   "audit:view",
   "admins:manage",
+  "newsletter:manage",
 ] as const;
 
 export type Permission = (typeof permissions)[number];
@@ -39,6 +40,7 @@ const adminPermissions: Permission[] = [
   "analytics:view",
   "settings:manage",
   "audit:view",
+  "newsletter:manage",
 ];
 
 const rolePermissions: Record<UserRole, ReadonlySet<Permission>> = {
