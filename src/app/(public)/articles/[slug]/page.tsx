@@ -10,6 +10,7 @@ import { AdInArticle } from "@/components/ads";
 import { ArticleCard } from "@/components/article-card";
 import { CommentNotice } from "@/components/comment-notice";
 import { TrackView } from "@/components/track-view";
+import { ShareButtons } from "@/components/share-buttons";
 import { addComment } from "./actions";
 
 export const revalidate = 300;
@@ -82,6 +83,7 @@ export default async function ArticlePage({ params }: Props) {
           <h1 className="article-title">{article.title}</h1>
           {article.excerpt ? <p className="article-lede">{article.excerpt}</p> : null}
           <div className="article-meta">By {article.author?.name || "Gaming Rewards Hub Editorial"} · <time dateTime={article.publishedAt?.toISOString()}>{article.publishedAt?.toLocaleDateString("en-US", { dateStyle: "medium" })}</time>{article.updatedAt.getTime() - (article.publishedAt?.getTime() ?? 0) > 86_400_000 ? <> · Updated <time dateTime={article.updatedAt.toISOString()}>{article.updatedAt.toLocaleDateString("en-US", { dateStyle: "medium" })}</time></> : null}</div>
+          <ShareButtons title={article.title} url={url} />
         </header>
         {article.featuredImage ? <Image className="article-hero-image" src={article.featuredImage} alt="" width={1200} height={630} sizes="(max-width: 900px) 100vw, 800px" priority unoptimized /> : null}
         <div className="article-content">{renderContent(article.content)}</div>
