@@ -9,6 +9,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const image = settings.seo_default_og_image || undefined;
   return {
     metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"),
+    alternates: { types: { "application/rss+xml": "/feed.xml" } },
     title: { default: settings.seo_default_title, template: "%s | Gaming Rewards Hub" },
     description: settings.seo_default_description,
     openGraph: { type: "website", siteName: "Gaming Rewards Hub", title: settings.seo_default_title, description: settings.seo_default_description, images: image ? [image] : undefined },
