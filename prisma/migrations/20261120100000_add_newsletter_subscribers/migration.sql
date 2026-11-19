@@ -15,4 +15,6 @@ CREATE TABLE "NewsletterSubscriber" (
 CREATE UNIQUE INDEX "NewsletterSubscriber_email_key" ON "NewsletterSubscriber"("email");
 
 -- CreateIndex
+
+-- CreateIndex
 CREATE INDEX "NewsletterSubscriber_unsubscribedAt_idx" ON "NewsletterSubscriber"("unsubscribedAt");

@@ -413,6 +413,7 @@ model RateLimitBucket {
 model NewsletterSubscriber {
   id             String    @id @default(cuid())
   email          String    @unique
+  unsubscribeToken String   @unique @default(cuid())
   source         String?
   consentAt      DateTime  @default(now())
   unsubscribedAt DateTime?
